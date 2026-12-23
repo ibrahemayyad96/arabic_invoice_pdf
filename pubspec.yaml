@@ -1,0 +1,30 @@
+name: arabic_invoice_pdf
+description: >-
+  Bilingual Arabic and English tax invoices as PDF, with correct VAT math in
+  halalas and the Saudi ZATCA e-invoice QR code (TLV encode and decode).
+  Pure Dart, on device or on the server.
+version: 0.1.0
+repository: https://github.com/ibrahemayyad96/arabic_invoice_pdf
+issue_tracker: https://github.com/ibrahemayyad96/arabic_invoice_pdf/issues
+topics:
+  - pdf
+  - invoice
+  - arabic
+  - zatca
+  - rtl
+
+environment:
+  sdk: ^3.3.0
+
+dependencies:
+  pdf: ^3.10.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
+
+screenshots:
+  - description: A4 bilingual tax invoice with the ZATCA QR code.
+    path: doc/invoice.png
+  - description: 80 mm simplified tax invoice for receipt printers.
+    path: doc/receipt.png
