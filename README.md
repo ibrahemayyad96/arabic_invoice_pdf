@@ -62,6 +62,8 @@ Arabic, Cairo, Tajawal or your brand font.
 ### Receipt printers
 
 ```dart
+import 'package:pdf/pdf.dart'; // for PdfPageFormat
+
 await buildInvoicePdf(invoice,
     arabicFont: font, pageFormat: PdfPageFormat.roll80);
 ```
