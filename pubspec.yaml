@@ -14,10 +14,13 @@ topics:
   - rtl
 
 environment:
-  sdk: ^3.3.0
+  sdk: ^3.12.0
 
 dependencies:
-  pdf: ^3.10.0
+  # Not imported here. image 4.11.0 doesn't compile with archive below 4.4.0,
+  # and this keeps that pair out of apps with an older lock file.
+  image: ^4.11.1
+  pdf: ^3.13.1
 
 dev_dependencies:
   lints: ^6.0.0
