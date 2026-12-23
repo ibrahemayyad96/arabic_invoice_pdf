@@ -5,8 +5,10 @@
 class InvoiceLabels {
   /// Creates labels. The defaults follow common Saudi invoice wording.
   const InvoiceLabels({
-    this.simplifiedTitle =
-        const BiText('فاتورة ضريبية مبسطة', 'Simplified Tax Invoice'),
+    this.simplifiedTitle = const BiText(
+      'فاتورة ضريبية مبسطة',
+      'Simplified Tax Invoice',
+    ),
     this.standardTitle = const BiText('فاتورة ضريبية', 'Tax Invoice'),
     this.invoiceNumber = const BiText('رقم الفاتورة', 'Invoice No.'),
     this.issueDate = const BiText('تاريخ الإصدار', 'Issue date'),
@@ -20,11 +22,15 @@ class InvoiceLabels {
     this.discount = const BiText('الخصم', 'Discount'),
     this.vat = const BiText('الضريبة', 'VAT'),
     this.lineTotal = const BiText('المجموع', 'Total'),
-    this.totalExclVat =
-        const BiText('الإجمالي غير شامل الضريبة', 'Total excluding VAT'),
+    this.totalExclVat = const BiText(
+      'الإجمالي غير شامل الضريبة',
+      'Total excluding VAT',
+    ),
     this.totalVat = const BiText('ضريبة القيمة المضافة', 'VAT total'),
-    this.totalInclVat =
-        const BiText('الإجمالي شامل الضريبة', 'Total including VAT'),
+    this.totalInclVat = const BiText(
+      'الإجمالي شامل الضريبة',
+      'Total including VAT',
+    ),
     this.notes = const BiText('ملاحظات', 'Notes'),
   });
 

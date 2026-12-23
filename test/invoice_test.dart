@@ -12,14 +12,25 @@ void main() {
       lines: const [
         InvoiceLine(description: 'Coffee', quantity: 3, unitPrice: 10.03),
         InvoiceLine(
-            description: 'Cake', quantity: 1, unitPrice: 25, discount: 5),
+          description: 'Cake',
+          quantity: 1,
+          unitPrice: 25,
+          discount: 5,
+        ),
         InvoiceLine(
-            description: 'Book', quantity: 1, unitPrice: 40, vatRate: 0),
+          description: 'Book',
+          quantity: 1,
+          unitPrice: 40,
+          vatRate: 0,
+        ),
       ],
     );
     final t = invoice.totals();
-    expect(
-        t.lines.map((l) => l.net.toPlainString()), ['30.09', '20.00', '40.00']);
+    expect(t.lines.map((l) => l.net.toPlainString()), [
+      '30.09',
+      '20.00',
+      '40.00',
+    ]);
     expect(t.lines.map((l) => l.vat.toPlainString()), ['4.51', '3.00', '0.00']);
     expect(t.net.toPlainString(), '90.09');
     expect(t.vat.toPlainString(), '7.51');
@@ -36,7 +47,11 @@ void main() {
       decimals: 3,
       lines: const [
         InvoiceLine(
-            description: 'Item', quantity: 2, unitPrice: 1.2345, vatRate: 0),
+          description: 'Item',
+          quantity: 2,
+          unitPrice: 1.2345,
+          vatRate: 0,
+        ),
       ],
     );
     expect(invoice.totals().gross.toPlainString(), '2.469');

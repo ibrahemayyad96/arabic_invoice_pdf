@@ -12,8 +12,10 @@ void main() {
       total: Amount.of(1000),
       vat: Amount.of(150),
     );
-    expect(qr,
-        'AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBzEwMDAuMDAFBjE1MC4wMA==');
+    expect(
+      qr,
+      'AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBzEwMDAuMDAFBjE1MC4wMA==',
+    );
   });
 
   test('round-trips Arabic names (lengths are UTF-8 bytes)', () {
@@ -37,36 +39,44 @@ void main() {
   });
 
   test('timestamp is written in UTC without milliseconds', () {
-    expect(ZatcaQr.formatTimestamp(DateTime.utc(2026, 1, 2, 3, 4, 5, 678)),
-        '2026-01-02T03:04:05Z');
+    expect(
+      ZatcaQr.formatTimestamp(DateTime.utc(2026, 1, 2, 3, 4, 5, 678)),
+      '2026-01-02T03:04:05Z',
+    );
   });
 
   test('rejects values over 255 bytes', () {
     expect(
       () => ZatcaQr.encode(
-          sellerName: 'x' * 256,
-          vatNumber: '300000000000003',
-          timestamp: DateTime.utc(2026),
-          total: Amount.zero,
-          vat: Amount.zero),
+        sellerName: 'x' * 256,
+        vatNumber: '300000000000003',
+        timestamp: DateTime.utc(2026),
+        total: Amount.zero,
+        vat: Amount.zero,
+      ),
       throwsArgumentError,
     );
   });
 
   test('decode reads Phase 2 tags and rejects bad data', () {
     final phase2 = base64.encode([
-      ...base64.decode(ZatcaQr.encode(
+      ...base64.decode(
+        ZatcaQr.encode(
           sellerName: 'A',
           vatNumber: '300000000000003',
           timestamp: DateTime.utc(2026),
           total: Amount.zero,
-          vat: Amount.zero)),
+          vat: Amount.zero,
+        ),
+      ),
       6, 3, 1, 2, 3, // a fake hash
     ]);
     expect(ZatcaQr.decode(phase2).hasSignature, isTrue);
     expect(() => ZatcaQr.decode('%%%'), throwsFormatException);
     expect(
-        () => ZatcaQr.decode(base64.encode([1, 9, 65])), throwsFormatException);
+      () => ZatcaQr.decode(base64.encode([1, 9, 65])),
+      throwsFormatException,
+    );
   });
 
   test('Saudi VAT number shape', () {

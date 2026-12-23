@@ -24,21 +24,24 @@ final _invoice = Invoice(
     addressAr: 'الرياض، المملكة العربية السعودية',
   ),
   buyer: const Party(
-      name: 'Example Trading',
-      nameAr: 'مؤسسة المثال',
-      vatNumber: '311111111111113'),
+    name: 'Example Trading',
+    nameAr: 'مؤسسة المثال',
+    vatNumber: '311111111111113',
+  ),
   lines: const [
     InvoiceLine(
-        description: 'Arabic coffee 1 kg',
-        descriptionAr: 'قهوة عربية ١ كغ',
-        quantity: 2,
-        unitPrice: 85.5),
+      description: 'Arabic coffee 1 kg',
+      descriptionAr: 'قهوة عربية ١ كغ',
+      quantity: 2,
+      unitPrice: 85.5,
+    ),
     InvoiceLine(
-        description: 'Dates box',
-        descriptionAr: 'علبة تمر',
-        quantity: 1,
-        unitPrice: 40,
-        discount: 4),
+      description: 'Dates box',
+      descriptionAr: 'علبة تمر',
+      quantity: 1,
+      unitPrice: 40,
+      discount: 4,
+    ),
   ],
   notes: 'شكراً لتسوقكم معنا',
 );
@@ -49,8 +52,11 @@ void main() {
       : 'Run tool/fetch_test_font.sh to download the test font';
 
   test('renders an A4 invoice', () async {
-    final bytes = await buildInvoicePdf(_invoice,
-        arabicFont: _font(_regular), arabicBoldFont: _font(_bold));
+    final bytes = await buildInvoicePdf(
+      _invoice,
+      arabicFont: _font(_regular),
+      arabicBoldFont: _font(_bold),
+    );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     expect(bytes.length, greaterThan(5000));
   }, skip: skip);
@@ -62,16 +68,21 @@ void main() {
       seller: _invoice.seller,
       lines: _invoice.lines,
     );
-    final bytes = await buildInvoicePdf(receipt,
-        arabicFont: _font(_regular),
-        pageFormat: PdfPageFormat.roll80,
-        showQr: false);
+    final bytes = await buildInvoicePdf(
+      receipt,
+      arabicFont: _font(_regular),
+      pageFormat: PdfPageFormat.roll80,
+      showQr: false,
+    );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
   }, skip: skip);
 
   test('accepts a backend-signed QR string as-is', () async {
-    final doc = buildInvoiceDocument(_invoice,
-        arabicFont: _font(_regular), qrData: 'AQFBAg8zMDA=');
+    final doc = buildInvoiceDocument(
+      _invoice,
+      arabicFont: _font(_regular),
+      qrData: 'AQFBAg8zMDA=',
+    );
     expect(await doc.save(), isNotEmpty);
   }, skip: skip);
 }

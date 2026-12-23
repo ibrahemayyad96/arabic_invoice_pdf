@@ -38,7 +38,10 @@ abstract final class ZatcaQr {
       final encoded = utf8.encode(value);
       if (encoded.length > 255) {
         throw ArgumentError.value(
-            value, 'tag $tag', 'must be at most 255 UTF-8 bytes');
+          value,
+          'tag $tag',
+          'must be at most 255 UTF-8 bytes',
+        );
       }
       bytes
         ..addByte(tag)

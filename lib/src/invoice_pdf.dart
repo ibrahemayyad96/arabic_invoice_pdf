@@ -22,20 +22,19 @@ Future<Uint8List> buildInvoicePdf(
   PdfPageFormat pageFormat = PdfPageFormat.a4,
   PdfColor accent = const PdfColor.fromInt(0xFF0F766E),
   String Function(DateTime date)? formatDate,
-}) =>
-    buildInvoiceDocument(
-      invoice,
-      arabicFont: arabicFont,
-      arabicBoldFont: arabicBoldFont,
-      fallbackFonts: fallbackFonts,
-      labels: labels,
-      qrData: qrData,
-      showQr: showQr,
-      logo: logo,
-      pageFormat: pageFormat,
-      accent: accent,
-      formatDate: formatDate,
-    ).save();
+}) => buildInvoiceDocument(
+  invoice,
+  arabicFont: arabicFont,
+  arabicBoldFont: arabicBoldFont,
+  fallbackFonts: fallbackFonts,
+  labels: labels,
+  qrData: qrData,
+  showQr: showQr,
+  logo: logo,
+  pageFormat: pageFormat,
+  accent: accent,
+  formatDate: formatDate,
+).save();
 
 /// Builds the invoice as a `pw.Document`, so you can add pages or metadata
 /// before saving.
@@ -68,15 +67,15 @@ pw.Document buildInvoiceDocument(
   final qr = !showQr
       ? null
       : qrData ??
-          (seller.vatNumber == null
-              ? null
-              : ZatcaQr.encode(
-                  sellerName: seller.nameAr ?? seller.name,
-                  vatNumber: seller.vatNumber!,
-                  timestamp: invoice.issuedAt,
-                  total: totals.gross,
-                  vat: totals.vat,
-                ));
+            (seller.vatNumber == null
+                ? null
+                : ZatcaQr.encode(
+                    sellerName: seller.nameAr ?? seller.name,
+                    vatNumber: seller.vatNumber!,
+                    timestamp: invoice.issuedAt,
+                    total: totals.gross,
+                    vat: totals.vat,
+                  ));
 
   final narrow = pageFormat.width < 300;
   final r = _Renderer(
@@ -116,22 +115,26 @@ pw.Document buildInvoiceDocument(
   final margin = pw.EdgeInsets.all(narrow ? 8 : 32);
   if (pageFormat.height == double.infinity) {
     // Receipt rolls have no fixed height: one page that grows with content.
-    doc.addPage(pw.Page(
-      pageFormat: pageFormat,
-      textDirection: pw.TextDirection.rtl,
-      margin: margin,
-      build: (context) => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-        children: content,
+    doc.addPage(
+      pw.Page(
+        pageFormat: pageFormat,
+        textDirection: pw.TextDirection.rtl,
+        margin: margin,
+        build: (context) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+          children: content,
+        ),
       ),
-    ));
+    );
   } else {
-    doc.addPage(pw.MultiPage(
-      pageFormat: pageFormat,
-      textDirection: pw.TextDirection.rtl,
-      margin: margin,
-      build: (context) => content,
-    ));
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: pageFormat,
+        textDirection: pw.TextDirection.rtl,
+        margin: margin,
+        build: (context) => content,
+      ),
+    );
   }
   return doc;
 }
@@ -160,54 +163,74 @@ class _Renderer {
   static const _grey = PdfColor.fromInt(0xFF6B7280);
   static const _line = PdfColor.fromInt(0xFFE5E7EB);
 
-  pw.Widget bi(BiText t,
-      {double? size, bool bold = false, pw.CrossAxisAlignment? align}) {
+  pw.Widget bi(
+    BiText t, {
+    double? size,
+    bool bold = false,
+    pw.CrossAxisAlignment? align,
+  }) {
     final s = size ?? _base;
     return pw.Column(
       crossAxisAlignment: align ?? pw.CrossAxisAlignment.start,
       mainAxisSize: pw.MainAxisSize.min,
       children: [
-        pw.Text(t.ar,
-            style: pw.TextStyle(
-                fontSize: s, fontWeight: bold ? pw.FontWeight.bold : null)),
+        pw.Text(
+          t.ar,
+          style: pw.TextStyle(
+            fontSize: s,
+            fontWeight: bold ? pw.FontWeight.bold : null,
+          ),
+        ),
         if (t.en != null && t.en!.isNotEmpty)
-          pw.Text(t.en!,
-              textDirection: pw.TextDirection.ltr,
-              style: pw.TextStyle(fontSize: s * 0.8, color: _grey)),
+          pw.Text(
+            t.en!,
+            textDirection: pw.TextDirection.ltr,
+            style: pw.TextStyle(fontSize: s * 0.8, color: _grey),
+          ),
       ],
     );
   }
 
-  pw.Widget ltr(String text,
-          {double? size, bool bold = false, PdfColor? color}) =>
-      pw.Text(text,
-          textDirection: pw.TextDirection.ltr,
-          style: pw.TextStyle(
-              fontSize: size ?? _base,
-              color: color,
-              fontWeight: bold ? pw.FontWeight.bold : null));
+  pw.Widget ltr(
+    String text, {
+    double? size,
+    bool bold = false,
+    PdfColor? color,
+  }) => pw.Text(
+    text,
+    textDirection: pw.TextDirection.ltr,
+    style: pw.TextStyle(
+      fontSize: size ?? _base,
+      color: color,
+      fontWeight: bold ? pw.FontWeight.bold : null,
+    ),
+  );
 
   pw.Widget field(BiText label, String value) => pw.Padding(
-        padding: const pw.EdgeInsets.only(bottom: 3),
-        child: pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.SizedBox(width: narrow ? 55 : 85, child: bi(label)),
-            pw.Expanded(child: ltrOrRtl(value)),
-          ],
-        ),
-      );
+    padding: const pw.EdgeInsets.only(bottom: 3),
+    child: pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.SizedBox(width: narrow ? 55 : 85, child: bi(label)),
+        pw.Expanded(child: ltrOrRtl(value)),
+      ],
+    ),
+  );
 
   /// Shows Latin-only values left-to-right, anything with Arabic right-to-left.
   pw.Widget ltrOrRtl(String value, {double? size, bool bold = false}) =>
       _hasArabic.hasMatch(value)
-          ? pw.Text(value,
-              style: pw.TextStyle(
-                  fontSize: size ?? _base,
-                  fontWeight: bold ? pw.FontWeight.bold : null))
-          : pw.Align(
-              alignment: pw.Alignment.centerRight,
-              child: ltr(value, size: size, bold: bold));
+      ? pw.Text(
+          value,
+          style: pw.TextStyle(
+            fontSize: size ?? _base,
+            fontWeight: bold ? pw.FontWeight.bold : null,
+          ),
+        )
+      : pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: ltr(value, size: size, bold: bold),
+        );
 
   static final _hasArabic = RegExp('[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]');
 
@@ -227,7 +250,8 @@ class _Renderer {
     return pw.Container(
       padding: const pw.EdgeInsets.only(bottom: 8),
       decoration: pw.BoxDecoration(
-          border: pw.Border(bottom: pw.BorderSide(color: accent, width: 2))),
+        border: pw.Border(bottom: pw.BorderSide(color: accent, width: 2)),
+      ),
       child: logo == null
           ? titleBlock
           : pw.Row(
@@ -235,31 +259,32 @@ class _Renderer {
               children: [
                 pw.Expanded(child: titleBlock),
                 pw.SizedBox(
-                    width: narrow ? 40 : 70,
-                    height: narrow ? 40 : 70,
-                    child: pw.Image(pw.MemoryImage(logo))),
+                  width: narrow ? 40 : 70,
+                  height: narrow ? 40 : 70,
+                  child: pw.Image(pw.MemoryImage(logo)),
+                ),
               ],
             ),
     );
   }
 
   pw.Widget party(BiText heading, Party p) => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Container(
-            padding: const pw.EdgeInsets.only(bottom: 3),
-            child: bi(heading, bold: true, size: _base * 1.1),
-          ),
-          if (p.nameAr != null) ltrOrRtl(p.nameAr!, bold: true),
-          ltrOrRtl(p.name, bold: p.nameAr == null),
-          if (p.addressAr != null) ltrOrRtl(p.addressAr!),
-          if (p.address != null) ltrOrRtl(p.address!),
-          if (p.phone != null) ltrOrRtl(p.phone!),
-          pw.SizedBox(height: 3),
-          if (p.vatNumber != null) field(labels.vatNumber, p.vatNumber!),
-          if (p.crNumber != null) field(labels.crNumber, p.crNumber!),
-        ],
-      );
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.Container(
+        padding: const pw.EdgeInsets.only(bottom: 3),
+        child: bi(heading, bold: true, size: _base * 1.1),
+      ),
+      if (p.nameAr != null) ltrOrRtl(p.nameAr!, bold: true),
+      ltrOrRtl(p.name, bold: p.nameAr == null),
+      if (p.addressAr != null) ltrOrRtl(p.addressAr!),
+      if (p.address != null) ltrOrRtl(p.address!),
+      if (p.phone != null) ltrOrRtl(p.phone!),
+      pw.SizedBox(height: 3),
+      if (p.vatNumber != null) field(labels.vatNumber, p.vatNumber!),
+      if (p.crNumber != null) field(labels.crNumber, p.crNumber!),
+    ],
+  );
 
   pw.Widget parties(Invoice invoice) {
     final seller = party(labels.seller, invoice.seller);
@@ -296,11 +321,13 @@ class _Renderer {
     ].reversed.toList();
 
     pw.Widget cell(pw.Widget child, {bool right = false}) => pw.Container(
-          padding: pw.EdgeInsets.symmetric(
-              vertical: narrow ? 2 : 5, horizontal: narrow ? 2 : 4),
-          alignment: right ? pw.Alignment.centerRight : pw.Alignment.center,
-          child: child,
-        );
+      padding: pw.EdgeInsets.symmetric(
+        vertical: narrow ? 2 : 5,
+        horizontal: narrow ? 2 : 4,
+      ),
+      alignment: right ? pw.Alignment.centerRight : pw.Alignment.center,
+      child: child,
+    );
 
     final rows = <pw.TableRow>[
       pw.TableRow(
@@ -310,8 +337,11 @@ class _Renderer {
             cell(
               pw.DefaultTextStyle(
                 style: const pw.TextStyle(color: PdfColors.white),
-                child: bi(BiText(h.ar, narrow ? null : h.en),
-                    bold: true, align: pw.CrossAxisAlignment.center),
+                child: bi(
+                  BiText(h.ar, narrow ? null : h.en),
+                  bold: true,
+                  align: pw.CrossAxisAlignment.center,
+                ),
               ),
               right: identical(h, labels.description),
             ),
@@ -325,25 +355,34 @@ class _Renderer {
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           if (line.descriptionAr != null) ltrOrRtl(line.descriptionAr!),
-          ltrOrRtl(line.description,
-              size: line.descriptionAr != null ? _base * 0.85 : null),
+          ltrOrRtl(
+            line.description,
+            size: line.descriptionAr != null ? _base * 0.85 : null,
+          ),
         ],
       );
       final vatPct = '${_pct(line.vatRate)}%';
-      rows.add(pw.TableRow(
-        decoration: const pw.BoxDecoration(
-            border: pw.Border(bottom: pw.BorderSide(color: _line, width: 0.5))),
-        children: [
-          cell(ltr(t.gross.format())),
-          cell(pw.Column(children: [
-            ltr(t.vat.format()),
-            ltr(vatPct, size: _base * 0.8, color: _grey),
-          ])),
-          cell(ltr(unit.format())),
-          cell(ltr(qty(line.quantity))),
-          cell(description, right: true),
-        ],
-      ));
+      rows.add(
+        pw.TableRow(
+          decoration: const pw.BoxDecoration(
+            border: pw.Border(bottom: pw.BorderSide(color: _line, width: 0.5)),
+          ),
+          children: [
+            cell(ltr(t.gross.format())),
+            cell(
+              pw.Column(
+                children: [
+                  ltr(t.vat.format()),
+                  ltr(vatPct, size: _base * 0.8, color: _grey),
+                ],
+              ),
+            ),
+            cell(ltr(unit.format())),
+            cell(ltr(qty(line.quantity))),
+            cell(description, right: true),
+          ],
+        ),
+      );
     }
     return pw.Table(
       columnWidths: {
@@ -372,8 +411,11 @@ class _Renderer {
           child: pw.Row(
             children: [
               pw.Expanded(child: bi(label, bold: strong)),
-              ltr('${value.format()} ${invoice.currency}',
-                  bold: strong, size: strong ? _base * 1.15 : null),
+              ltr(
+                '${value.format()} ${invoice.currency}',
+                bold: strong,
+                size: strong ? _base * 1.15 : null,
+              ),
             ],
           ),
         );
@@ -390,25 +432,27 @@ class _Renderer {
   }
 
   pw.Widget qrCode(String data) => pw.BarcodeWidget(
-        barcode: pw.Barcode.qrCode(),
-        data: data,
-        width: narrow ? 110 : 115,
-        height: narrow ? 110 : 115,
-        drawText: false,
-      );
+    barcode: pw.Barcode.qrCode(),
+    data: data,
+    width: narrow ? 110 : 115,
+    height: narrow ? 110 : 115,
+    drawText: false,
+  );
 
   /// Totals on the right; on wide pages the QR code sits in the free space
   /// to their left, on receipts it goes underneath.
   pw.Widget totalsWithQr(InvoiceTotals totals, Invoice invoice, String? qr) {
     final block = totalsBlock(totals, invoice);
     if (narrow) {
-      return pw.Column(children: [
-        block,
-        if (qr != null) ...[
-          pw.SizedBox(height: 8),
-          pw.Center(child: qrCode(qr))
+      return pw.Column(
+        children: [
+          block,
+          if (qr != null) ...[
+            pw.SizedBox(height: 8),
+            pw.Center(child: qrCode(qr)),
+          ],
         ],
-      ]);
+      );
     }
     return pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -425,11 +469,11 @@ class _Renderer {
   }
 
   pw.Widget notes(String text) => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          bi(labels.notes, bold: true),
-          pw.SizedBox(height: 2),
-          ltrOrRtl(text),
-        ],
-      );
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      bi(labels.notes, bold: true),
+      pw.SizedBox(height: 2),
+      ltrOrRtl(text),
+    ],
+  );
 }

@@ -15,7 +15,8 @@ import 'package:pdf/widgets.dart' as pw;
 
 Future<void> main() async {
   pw.Font load(String name) => pw.Font.ttf(
-      ByteData.sublistView(File('test/fonts/$name').readAsBytesSync()));
+    ByteData.sublistView(File('test/fonts/$name').readAsBytesSync()),
+  );
   final regular = load('NotoNaskhArabic-Regular.ttf');
   final bold = load('NotoNaskhArabic-Bold.ttf');
 
@@ -38,31 +39,37 @@ Future<void> main() async {
     ),
     lines: const [
       InvoiceLine(
-          description: 'Arabic coffee, 1 kg',
-          descriptionAr: 'قهوة عربية، ١ كغ',
-          quantity: 4,
-          unitPrice: 85.5),
+        description: 'Arabic coffee, 1 kg',
+        descriptionAr: 'قهوة عربية، ١ كغ',
+        quantity: 4,
+        unitPrice: 85.5,
+      ),
       InvoiceLine(
-          description: 'Saffron, 10 g',
-          descriptionAr: 'زعفران، ١٠ غرام',
-          quantity: 2,
-          unitPrice: 49.99,
-          discount: 5),
+        description: 'Saffron, 10 g',
+        descriptionAr: 'زعفران، ١٠ غرام',
+        quantity: 2,
+        unitPrice: 49.99,
+        discount: 5,
+      ),
       InvoiceLine(
-          description: 'Delivery',
-          descriptionAr: 'توصيل',
-          quantity: 1,
-          unitPrice: 20),
+        description: 'Delivery',
+        descriptionAr: 'توصيل',
+        quantity: 1,
+        unitPrice: 20,
+      ),
     ],
     notes: 'شكراً لتعاملكم معنا. Thank you for your business.',
   );
 
   final totals = invoice.totals();
-  print('Net ${totals.net.format()}, VAT ${totals.vat.format()}, '
-      'total ${totals.gross.format()} ${invoice.currency}');
+  print(
+    'Net ${totals.net.format()}, VAT ${totals.vat.format()}, '
+    'total ${totals.gross.format()} ${invoice.currency}',
+  );
 
-  await File('example/invoice.pdf').writeAsBytes(await buildInvoicePdf(invoice,
-      arabicFont: regular, arabicBoldFont: bold));
+  await File('example/invoice.pdf').writeAsBytes(
+    await buildInvoicePdf(invoice, arabicFont: regular, arabicBoldFont: bold),
+  );
 
   final receipt = Invoice(
     number: 'R-1088',
@@ -70,11 +77,13 @@ Future<void> main() async {
     seller: invoice.seller,
     lines: invoice.lines.take(2).toList(),
   );
-  await File('example/receipt.pdf').writeAsBytes(await buildInvoicePdf(
-    receipt,
-    arabicFont: regular,
-    arabicBoldFont: bold,
-    pageFormat: PdfPageFormat.roll80,
-  ));
+  await File('example/receipt.pdf').writeAsBytes(
+    await buildInvoicePdf(
+      receipt,
+      arabicFont: regular,
+      arabicBoldFont: bold,
+      pageFormat: PdfPageFormat.roll80,
+    ),
+  );
   print('Wrote example/invoice.pdf and example/receipt.pdf');
 }

@@ -54,10 +54,10 @@ class InvoiceLine {
     required this.unitPrice,
     this.vatRate = 0.15,
     this.discount = 0,
-  })  : assert(quantity > 0),
-        assert(unitPrice >= 0),
-        assert(vatRate >= 0 && vatRate < 1),
-        assert(discount >= 0);
+  }) : assert(quantity > 0),
+       assert(unitPrice >= 0),
+       assert(vatRate >= 0 && vatRate < 1),
+       assert(discount >= 0);
 
   /// What was sold, in English (or the only language).
   final String description;
@@ -81,11 +81,7 @@ class InvoiceLine {
 /// Computed amounts for one line.
 class LineTotals {
   /// Creates line totals.
-  const LineTotals({
-    required this.line,
-    required this.net,
-    required this.vat,
-  });
+  const LineTotals({required this.line, required this.net, required this.vat});
 
   /// The line these totals belong to.
   final InvoiceLine line;
@@ -184,7 +180,7 @@ class Invoice {
       final lineDiscount = Amount.of(line.discount, decimals: decimals);
       final lineNet =
           Amount.of(line.quantity * line.unitPrice, decimals: decimals) -
-              lineDiscount;
+          lineDiscount;
       final lineVat = lineNet.percent(line.vatRate);
       perLine.add(LineTotals(line: line, net: lineNet, vat: lineVat));
       net += lineNet;
